@@ -235,6 +235,7 @@ More details:
 - `docs/flashing-ch57x.md`
 - `docs/install-openwebrx-plugin.md`
 - `docs/layout.md`
+- `docs/troubleshooting.md`
 
 ## Limitations
 
