@@ -4,6 +4,10 @@ A browser-side MacroDeck controller for OpenWebRX+ using a CH57x USB HID macro p
 
 The macro pad is programmed as a normal USB keyboard. This plugin listens for those key events in the browser and maps them to OpenWebRX+ receiver controls.
 
+<p align="center">
+  <img src="assets/macrodeck.jpg" alt="CH57x macro pad used with OpenWebRX+ MacroDeck" width="650">
+</p>
+
 ## What is this?
 
 This project lets you control OpenWebRX+ with a small CH57x-based USB macro pad:
@@ -226,6 +230,7 @@ More details:
 
 ## Limitations
 
+- This project was developed with AI assistance and manually tested by the author on a real OpenWebRX+ setup and CH57x macro pad.
 - This is an early working version.
 - The current mapping is made for a 12-button + 4-encoder CH57x macro pad.
 - The plugin is tested mainly with one OpenWebRX+ setup.
