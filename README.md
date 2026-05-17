@@ -104,7 +104,15 @@ After flashing, the device should work as a regular USB keyboard.
 
 ### 3. Install the OpenWebRX+ plugin
 
-Copy `macrodeck.js` to the OpenWebRX+ receiver plugin directory:
+From the repository root directory, you can install the plugin file with:
+
+`sudo ./install/install-openwebrx-plugin.sh`
+
+This script copies `macrodeck.js` to the OpenWebRX+ receiver plugin directory.
+
+You still need to add the loader snippet from `install/init-snippet.js` to OpenWebRX+ `init.js` manually.
+
+Or copy `macrodeck.js` manually to the OpenWebRX+ receiver plugin directory:
 
 ```bash
 sudo mkdir -p /usr/lib/python3/dist-packages/htdocs/plugins/receiver/macrodeck
