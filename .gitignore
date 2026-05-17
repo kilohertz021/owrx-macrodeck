@@ -1,0 +1,12 @@
+# Editor temporary files
+*~
+*.swp
+*.swo
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Local backups
+*.bak
+*.backup

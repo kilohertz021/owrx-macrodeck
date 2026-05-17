@@ -1,0 +1,79 @@
+# OpenWebRX+ MacroDeck - full v1
+# Device: 3x4 buttons + 4 rotary encoders with press
+# Goal: send unique, rare key events to the browser.
+# OpenWebRX+ itself does not use these directly; the future JS plugin will catch them.
+
+orientation: normal
+rows: 3
+columns: 4
+knobs: 4
+
+# Buttons, physical layout in normal orientation:
+# [B01] [B02] [B03] [B04]
+# [B05] [B06] [B07] [B08]
+# [B09] [B10] [B11] [B12]
+#
+# Button mapping:
+# B01..B09 = Ctrl+Alt+Shift+1..9
+# B10..B12 = Ctrl+Alt+Shift+Q/W/E
+#
+# Encoder mapping:
+# E1: F13/F14/F15
+# E2: F16/F17/F18
+# E3: F19/F20/F21
+# E4: F22/F23/F24
+
+layers:
+  - buttons:
+      - ["ctrl-alt-shift-1", "ctrl-alt-shift-2", "ctrl-alt-shift-3", "ctrl-alt-shift-4"]
+      - ["ctrl-alt-shift-5", "ctrl-alt-shift-6", "ctrl-alt-shift-7", "ctrl-alt-shift-8"]
+      - ["ctrl-alt-shift-9", "ctrl-alt-shift-q", "ctrl-alt-shift-w", "ctrl-alt-shift-e"]
+    knobs:
+      - ccw: "f13"
+        press: "f14"
+        cw: "f15"
+      - ccw: "f16"
+        press: "f17"
+        cw: "f18"
+      - ccw: "f19"
+        press: "f20"
+        cw: "f21"
+      - ccw: "f22"
+        press: "f23"
+        cw: "f24"
+
+  - buttons:
+      - ["ctrl-alt-shift-1", "ctrl-alt-shift-2", "ctrl-alt-shift-3", "ctrl-alt-shift-4"]
+      - ["ctrl-alt-shift-5", "ctrl-alt-shift-6", "ctrl-alt-shift-7", "ctrl-alt-shift-8"]
+      - ["ctrl-alt-shift-9", "ctrl-alt-shift-q", "ctrl-alt-shift-w", "ctrl-alt-shift-e"]
+    knobs:
+      - ccw: "f13"
+        press: "f14"
+        cw: "f15"
+      - ccw: "f16"
+        press: "f17"
+        cw: "f18"
+      - ccw: "f19"
+        press: "f20"
+        cw: "f21"
+      - ccw: "f22"
+        press: "f23"
+        cw: "f24"
+
+  - buttons:
+      - ["ctrl-alt-shift-1", "ctrl-alt-shift-2", "ctrl-alt-shift-3", "ctrl-alt-shift-4"]
+      - ["ctrl-alt-shift-5", "ctrl-alt-shift-6", "ctrl-alt-shift-7", "ctrl-alt-shift-8"]
+      - ["ctrl-alt-shift-9", "ctrl-alt-shift-q", "ctrl-alt-shift-w", "ctrl-alt-shift-e"]
+    knobs:
+      - ccw: "f13"
+        press: "f14"
+        cw: "f15"
+      - ccw: "f16"
+        press: "f17"
+        cw: "f18"
+      - ccw: "f19"
+        press: "f20"
+        cw: "f21"
+      - ccw: "f22"
+        press: "f23"
+        cw: "f24"
