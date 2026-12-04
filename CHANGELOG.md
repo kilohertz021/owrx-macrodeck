@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Chrome/Chromium Manifest V3 extension v0.1.1 with a popup, optional per-host access and automatic activation on saved receiver origins.
+- Shared controller source for the extension and standalone userscript v0.2.2; reproducible dependency-free build.
+- Receiver-only activation, userscript/server-plugin conflict detection and immediate stop/cleanup on extension disable.
+- Extension installation guide and tests for lifecycle, saved origins, permissions and ports.
+- English interface, errors and installation guides; a bright orange dial icon in toolbar and management sizes.
+
+## Userscript v0.2.1 - 2026-12-04
+
 - Standalone userscript v0.2.1, prioritizing OpenWebRX+, without server installation.
 - Frequency, bandwidth, mode cycling, volume/mute and single/double-press zoom controls.
 - Native OpenWebRX+ tuning steps and a persistent fallback step selector for OpenWebRX.

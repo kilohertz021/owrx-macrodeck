@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OpenWebRX MacroDeck (encoders)
 // @namespace    https://github.com/kilohertz021/owrx-macrodeck
-// @version      0.2.1
+// @version      0.2.2
 // @description  Full CH57x MacroDeck controls for OpenWebRX and OpenWebRX+.
 // @match        http://*/*
 // @match        https://*/*
@@ -12,16 +12,20 @@
 // @noframes
 // @license      MIT
 // ==/UserScript==
-
+// Generated from src/macrodeck-controller.js.
 (function () {
+// Shared controller. Generate browser entrypoints with: node scripts/build-browser.mjs
+function startMacrodeck(runtime) {
   "use strict";
+  runtime = runtime || {};
 
   // Arbitrary receiver domains/ports are supported, but other pages are untouched.
   if (!document.querySelector("#openwebrx-panel-receiver") ||
       !document.querySelector("#webrx-canvas-container") || window.owrxMacrodeck) return;
 
-  const VERSION = "0.2.1";
-  const ENABLED_KEY = "owrx_macrodeck_userscript_enabled";
+  const VERSION = runtime.version || "0.2.2";
+  const SOURCE = runtime.source || "userscript";
+  const ENABLED_KEY = SOURCE === "extension" ? "owrx_macrodeck_extension_enabled" : "owrx_macrodeck_userscript_enabled";
   const STEP_KEY = "owrx_macrodeck_userscript_step";
   const STEPS = [1, 10, 20, 50, 100, 500, 1000, 2500, 5000, 8330, 9000, 10000, 12500, 25000, 50000, 100000];
   const storage = {
@@ -30,7 +34,7 @@
   };
   const parameter = new URLSearchParams(window.location.search).get("macrodeck");
   let enabled = storage.get(ENABLED_KEY) !== "0";
-  if (parameter === "0" || parameter === "1") {
+  if (SOURCE !== "extension" && (parameter === "0" || parameter === "1")) {
     enabled = parameter === "1";
     storage.set(ENABLED_KEY, parameter);
   }
@@ -45,6 +49,7 @@
   let button5Held = false;
   let button5LongFired = false;
   let button5LongTimer = null;
+  let destroyed = false;
 
   function serverPluginActive() {
     return !!document.getElementById("kh-macrodeck-overlay");
@@ -93,7 +98,7 @@
 
   const overlay = document.createElement("div");
   overlay.id = "owrx-macrodeck-userscript-overlay";
-  overlay.title = "MacroDeck userscript v" + VERSION;
+  overlay.title = "MacroDeck " + SOURCE + " v" + VERSION;
   overlay.style.cssText = "position:fixed;right:16px;top:76px;z-index:999999;background:rgba(0,0,0,.85);color:white;padding:9px 12px;border-radius:8px;font:13px sans-serif;box-shadow:0 2px 10px #0006";
   const toggle = document.createElement("button");
   toggle.type = "button";
@@ -133,7 +138,7 @@
   }
 
   function canControl() {
-    return enabled && !serverPluginActive() && !document.hidden;
+    return !destroyed && enabled && !serverPluginActive() && !document.hidden;
   }
 
   function cancelPendingInput() {
@@ -145,6 +150,7 @@
   }
 
   function setEnabled(value) {
+    if (destroyed) return;
     enabled = !!value;
     storage.set(ENABLED_KEY, enabled ? "1" : "0");
     cancelPendingInput();
@@ -426,7 +432,7 @@
     try { action(); }
     catch (error) {
       showMessage(error.message || "Control unavailable");
-      console.warn("[MacroDeck userscript]", error);
+      console.warn("[MacroDeck " + SOURCE + "]", error);
     }
   }
 
@@ -457,7 +463,7 @@
     return null;
   }
 
-  window.addEventListener("keydown", event => {
+  const handleKeyDown = event => {
     const action = actionFor(event);
     if (!action || !enabled || document.hidden) return;
     // An older server plugin has no cooperation API. Give it priority to avoid
@@ -473,29 +479,51 @@
       pressed.add(event.code);
     }
     run(action);
-  }, true);
-  window.addEventListener("keyup", event => {
+  };
+  const handleKeyUp = event => {
     const wasPressed = pressed.delete(event.code);
     if (wasPressed && canControl()) {
       event.preventDefault();
       event.stopImmediatePropagation();
       if (event.code === "Digit5") button5Up();
     }
-  }, true);
+  };
+  const handleVisibilityChange = () => { if (document.hidden) cancelPendingInput(); };
+  const handleStorage = event => {
+    if (SOURCE === "extension" && event.key === ENABLED_KEY) setEnabled(event.newValue !== "0");
+  };
+  window.addEventListener("keydown", handleKeyDown, true);
+  window.addEventListener("keyup", handleKeyUp, true);
   window.addEventListener("blur", cancelPendingInput);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) cancelPendingInput(); });
-  nativeStepSelect()?.addEventListener("change", render);
+  window.addEventListener("storage", handleStorage);
+  document.addEventListener("visibilitychange", handleVisibilityChange);
+  const observedStepSelect = nativeStepSelect();
+  observedStepSelect?.addEventListener("change", render);
 
   // Diagnostics and an enable switch, without dumping page state.
-  window.owrxMacrodeck = {
+  const controller = {
     version: VERSION,
+    source: SOURCE,
     setEnabled,
+    destroy() {
+      if (destroyed) return;
+      setEnabled(false);
+      destroyed = true;
+      window.removeEventListener("keydown", handleKeyDown, true);
+      window.removeEventListener("keyup", handleKeyUp, true);
+      window.removeEventListener("blur", cancelPendingInput);
+      window.removeEventListener("storage", handleStorage);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      observedStepSelect?.removeEventListener("change", render);
+      overlay.remove();
+      if (window.owrxMacrodeck === controller) delete window.owrxMacrodeck;
+    },
     getStatus() {
       let demodulator = null;
       try { demodulator = getDemodulator(); } catch { /* Receiver still starting. */ }
       const recording = document.querySelector(".openwebrx-record-button");
       return {
-        version: VERSION, enabled, serverPluginActive: serverPluginActive(),
+        version: VERSION, source: SOURCE, enabled, serverPluginActive: serverPluginActive(),
         backend: typeof window.UI?.getDemodulator === "function" ? "OpenWebRX+ UI" : "OpenWebRX jQuery panel",
         demodulatorReady: !!demodulator, stepHz: currentStep(),
         nativeStep: !!nativeStepSelect(), lastKey, lastMessage,
@@ -511,6 +539,10 @@
       };
     }
   };
+  window.owrxMacrodeck = controller;
   render();
-  console.info("[MacroDeck userscript]", VERSION, "loaded; diagnostics: owrxMacrodeck.getStatus()");
+  console.info("[MacroDeck " + SOURCE + "]", VERSION, "loaded; diagnostics: owrxMacrodeck.getStatus()");
+}
+
+startMacrodeck();
 })();
