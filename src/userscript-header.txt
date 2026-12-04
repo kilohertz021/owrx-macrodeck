@@ -1,0 +1,14 @@
+// ==UserScript==
+// @name         OpenWebRX MacroDeck (encoders)
+// @namespace    https://github.com/kilohertz021/owrx-macrodeck
+// @version      0.2.2
+// @description  Full CH57x MacroDeck controls for OpenWebRX and OpenWebRX+.
+// @match        http://*/*
+// @match        https://*/*
+// @run-at       document-idle
+// @grant        none
+// @sandbox      raw
+// @inject-into  page
+// @noframes
+// @license      MIT
+// ==/UserScript==

@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "OpenWebRX+ MacroDeck",
+  "version": "0.1.1",
+  "description": "Control OpenWebRX+ with a CH57x macro pad: 12 buttons and 4 rotary encoders.",
+  "minimum_chrome_version": "102",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" },
+    "default_popup": "popup.html",
+    "default_title": "OpenWebRX+ MacroDeck"
+  }
+}

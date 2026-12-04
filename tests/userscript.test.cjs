@@ -1,8 +1,10 @@
-const { test } = require("node:test");
+const { test: nodeTest } = require("node:test");
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const vm = require("node:vm");
-const source = readFileSync(require("node:path").join(__dirname, "../userscript/owrx-macrodeck.user.js"), "utf8");
+for (const entry of ["userscript/owrx-macrodeck.user.js", "extension/controller.js"]) {
+const source = readFileSync(require("node:path").join(__dirname, "../" + entry), "utf8");
+const test = (name, fn) => nodeTest(entry + ": " + name, fn);
 
 // Receiver fixtures model the public UI/jQuery APIs of both upstream projects.
 // No receiver, network connection, browser dependency or radio hardware is needed.
@@ -52,9 +54,10 @@ function receiver({ plus = false, nativeStep = plus, recognized = true, search =
     setAttribute(name, value) { this.attributes[name] = value; }
     getAttribute(name) { return this.attributes[name]; }
     addEventListener(name, callback) { (this.handlers[name] ||= []).push(callback); }
+    removeEventListener(name, callback) { this.handlers[name] = (this.handlers[name] || []).filter(fn => fn !== callback); }
     dispatchEvent(event) { (this.handlers[event.type] || []).forEach(fn => fn(event)); }
     click() { if (this.tagName === "A") calls.push(["link", this.href, this.target, this.rel]); this.dispatchEvent({ type: "click" }); }
-    remove() { if (this.parentNode) this.parentNode.children = this.parentNode.children.filter(child => child !== this); }
+    remove() { if (this.parentNode) this.parentNode.children = this.parentNode.children.filter(child => child !== this); if (this.id) elements.delete(this.id); }
     closest() { return this.editable ? this : null; }
     getClientRects() { return this.hidden ? [] : [{}]; }
   }
@@ -102,7 +105,8 @@ function receiver({ plus = false, nativeStep = plus, recognized = true, search =
       querySelectorAll: selector => selector.includes("data-modulation") ? modeButtons :
         selector === ".openwebrx-zoom-button" ? zoomButtons :
         selector === ".openwebrx-main-buttons a[href]" ? navigationLinks : [],
-      addEventListener(name, fn) { const handlers = listeners.get("document:" + name) || []; handlers.push(fn); listeners.set("document:" + name, handlers); }
+      addEventListener(name, fn) { const handlers = listeners.get("document:" + name) || []; handlers.push(fn); listeners.set("document:" + name, handlers); },
+      removeEventListener(name, fn) { const key = "document:" + name; listeners.set(key, (listeners.get(key) || []).filter(item => item !== fn)); }
     },
     location: { search },
     localStorage: {
@@ -116,7 +120,8 @@ function receiver({ plus = false, nativeStep = plus, recognized = true, search =
     console: { info() {}, warn() {} },
     setTimeout(fn, delay = 0) { const id = ++timerId; timers.set(id, { fn, at: now + delay }); return id; },
     clearTimeout(id) { timers.delete(id); },
-    addEventListener(name, fn) { const handlers = listeners.get(name) || []; handlers.push(fn); listeners.set(name, handlers); }
+    addEventListener(name, fn) { const handlers = listeners.get(name) || []; handlers.push(fn); listeners.set(name, handlers); },
+    removeEventListener(name, fn) { listeners.set(name, (listeners.get(name) || []).filter(item => item !== fn)); }
   };
   const mute = () => {
     calls.push(["mute"]);
@@ -293,7 +298,8 @@ test("encoder rotation repeats are retained and late server plugin cancels delay
 });
 
 test("disabled, editing, unrelated buttons and existing server plugin leave keys alone", () => {
-  const r = receiver({ search: "?macrodeck=0" });
+  const r = receiver();
+  r.context.owrxMacrodeck.setEnabled(false);
   assert.equal(r.key("F24").prevented, false);
   r.context.owrxMacrodeck.setEnabled(true);
   const input = new r.Element("input"); input.editable = true;
@@ -580,3 +586,35 @@ test("DOM fallbacks work when optional UI helpers are absent", () => {
   }
   assert.deepEqual(r.calls, [["spectrum"], ["recording"], ["nr"]]);
 });
+
+test("destroy removes listeners, cancels pending actions and allows clean reinjection", () => {
+  const r = receiver();
+  const previous = r.context.owrxMacrodeck;
+  r.key("F20");
+  previous.destroy();
+  previous.destroy();
+  r.advance(2000);
+  assert.equal(r.context.owrxMacrodeck, undefined);
+  assert.equal(r.key("F24").prevented, false);
+  assert.deepEqual(r.calls, []);
+  vm.runInContext(source, r.context);
+  r.context.owrxMacrodeck.setEnabled(true);
+  r.key("F24");
+  assert.deepEqual(r.calls, [["tune", 1000]]);
+  previous.setEnabled(true);
+  r.key("F24");
+  assert.deepEqual(r.calls, [["tune", 1000], ["tune", 2000]]);
+});
+
+test("extension ignores the server-plugin URL switch, userscript keeps its original behavior", () => {
+  const r = receiver({ search: "?macrodeck=0" });
+  assert.equal(r.status().enabled, entry.startsWith("extension/"));
+  assert.equal(r.status().source, entry.startsWith("extension/") ? "extension" : "userscript");
+});
+
+test("extension pause state follows changes from another tab", () => {
+  const r = receiver();
+  r.event("storage", undefined, { key: "owrx_macrodeck_extension_enabled", newValue: "0" });
+  assert.equal(r.key("F24").prevented, !entry.startsWith("extension/"));
+});
+}

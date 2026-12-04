@@ -1,199 +1,181 @@
-# MacroDeck userscript v0.2.1: OpenWebRX+
+# MacroDeck userscript v0.2.2 — OpenWebRX+
 
-Полное управление CH57x на чужих серверах, без установки файлов на сервер.
-Основной вариант — **OpenWebRX+**. Для обычного OpenWebRX работают совместимые
-функции; отсутствующие возможности обозначаются сообщением `unavailable`.
-Прошивка и раскладка макропада остаются прежними.
+Use a CH57x macro pad on third-party receivers without installing anything on
+the server. **OpenWebRX+ is the primary target.** Compatible functions also work
+on standard OpenWebRX; missing features display an `unavailable` message.
+The existing macro pad firmware and key mapping are unchanged.
 
-## Установка
+## Installation
 
-1. Установите **Tampermonkey** или **Violentmonkey** в браузер.
-2. Откройте панель расширения → создание нового скрипта.
-3. Удалите шаблон и вставьте **всё содержимое** файла
-   [`userscript/owrx-macrodeck.user.js`](../userscript/owrx-macrodeck.user.js), включая заголовок `==UserScript==`.
-4. Сохраните скрипт, откройте страницу приёмника OpenWebRX / OpenWebRX+ и обновите её.
-5. Вверху справа появится **MacroDeck ON**. Запустите приём звука обычным способом,
-   щёлкните по водопаду и попробуйте крутилки.
+1. Install **Tampermonkey** or **Violentmonkey** in your browser.
+2. Create a new userscript in the extension dashboard.
+3. Replace the template with the complete contents of
+   [`owrx-macrodeck.user.js`](../userscript/owrx-macrodeck.user.js), including
+   its `==UserScript==` metadata block, and save.
+4. Open or reload an OpenWebRX+ receiver. **MacroDeck ON** appears at the top right.
+5. Start audio, click the waterfall, and try the encoders.
 
-Если файл уже опубликован в GitHub, менеджер скриптов также может предложить установку
-при открытии [raw-файла](https://raw.githubusercontent.com/kilohertz021/owrx-macrodeck/main/userscript/owrx-macrodeck.user.js).
-До публикации используйте копирование из локального файла.
+A userscript manager may also offer installation from the
+[raw file](https://raw.githubusercontent.com/kilohertz021/owrx-macrodeck/main/userscript/owrx-macrodeck.user.js).
+Use the local file when testing a version that has not been merged into `main`.
 
-В Chromium может потребоваться разрешение запуска пользовательских скриптов:
-`Allow User Scripts` в настройках расширения или режим разработчика, в зависимости
-от версии браузера и менеджера. Если менеджер сообщает о таком требовании, выполните
-его инструкцию и обновите страницу. [Инструкция Tampermonkey](https://www.tampermonkey.net/faq.php?locale=en&q=Q209).
+Chromium may require **Allow User Scripts** in the manager's extension settings,
+or Developer mode depending on the browser version. Follow the manager's prompt,
+then reload. See the [Tampermonkey permission guide](https://www.tampermonkey.net/faq.php?locale=en&q=Q209).
 
-## Управление
+## Controls
 
-| Крутилка | Против часовой | Нажатие | По часовой |
+| Encoder | Counter-clockwise | Press | Clockwise |
 |---|---|---|---|
-| 1 | Сузить полосу | Следующий доступный режим | Расширить полосу |
-| 2 | Громкость −5 | Mute / восстановить звук | Громкость +5 |
-| 3 | Zoom out | Максимальный zoom; двойное нажатие — минимальный | Zoom in |
-| Большая | Частота −шаг | Показать текущий шаг | Частота +шаг |
+| 1 | Narrower bandwidth | Next available mode | Wider bandwidth |
+| 2 | Volume −5 | Mute / restore | Volume +5 |
+| 3 | Zoom out | Maximum zoom; double press: minimum zoom | Zoom in |
+| Main | Tune down by current step | Show current step | Tune up by current step |
 
-| Кнопка | Действие |
+| Button | Action |
 |---|---|
-| 1 | Уменьшить шаг настройки |
-| 2 | Увеличить шаг настройки |
-| 3 | Включить / выключить спектр |
-| 4 | Начать / остановить запись аудио |
-| 5 | Короткое: SQ ON/OFF; удержание: сканер ON/OFF |
-| 6 | NR ON/OFF |
-| 7 | Показать / скрыть панель Receiver |
-| 8 | Открыть карту данного сервера |
-| 9 | Открыть Files данного сервера |
-| 10 | Открыть карту rx-tx.info |
-| 11 | Открыть openwebrx.de |
-| 12 | Открыть kilohertz021.org |
+| 1 | Smaller tuning step |
+| 2 | Larger tuning step |
+| 3 | Toggle spectrum |
+| 4 | Start / stop audio recording |
+| 5 | Short press: SQ ON/OFF; hold: scanner ON/OFF |
+| 6 | Toggle noise reduction |
+| 7 | Show / hide the Receiver panel |
+| 8 | Open this server's Map |
+| 9 | Open this server's Files |
+| 10 | Open the rx-tx.info SDR map |
+| 11 | Open openwebrx.de |
+| 12 | Open kilohertz021.org |
 
-Используется существующая раскладка F13–F24 и Ctrl+Alt+Shift+1…9/Q/W/E.
-После замены кода на v0.2.1 нажмите Ctrl+S и обновите приёмник. Версия видна
-в редакторе Tampermonkey, в подсказке при наведении на индикатор и в диагностике.
+Uses the existing F13–F24 and Ctrl+Alt+Shift+1…9/Q/W/E mapping.
+After updating the saved script, reload the receiver. The version is shown in
+the manager, the overlay tooltip and `owrxMacrodeck.getStatus()`.
 
-Короткое нажатие кнопки 5 переключает SQ **сразу при отпускании**. Повторное
-короткое нажатие восстанавливает запомненный порог. Отдельной команды двойного
-нажатия нет: два быстрых нажатия переключат SQ дважды и вернут исходное состояние.
-Для сканера держите кнопку **850 ms**. Удержание не вызывает дополнительного
-переключения SQ. При выключении MacroDeck,
-уходе со вкладки или потере фокуса незавершённые нажатия отменяются.
-Удержание остальных кнопок не повторяет действия; вращение энкодеров повторяется
-без ограничения числа щелчков.
+Button 5 toggles SQ **immediately on short release**, restoring the previous
+threshold when enabled again. Two quick presses are two independent toggles,
+returning to the starting state. Hold for **850 ms** to toggle scanning; releasing
+a completed hold does not also toggle SQ. Unfinished presses are cancelled when
+MacroDeck is disabled, the tab is hidden or the page loses focus. Other buttons
+ignore autorepeat; encoder rotations continue to process each key event.
 
-SQ запоминает порог перед выключением и восстанавливает его при включении;
-первое включение использует −50 dB (в пределах ползунка приёмника).
-Режимы перебираются в порядке AM → LSB → USB → CW → FM → WFM → SAM → DATA,
-с пропуском отсутствующих или недоступных кнопок. Цифровые декодеры в этот цикл
-не входят.
+The first SQ activation uses −50 dB, constrained to the receiver slider's range.
+Mode cycling follows AM → LSB → USB → CW → FM → WFM → SAM → DATA, skipping
+missing or unavailable modes. Digital decoders are not included in this cycle.
 
-Запись доступна, когда приёмник показывает активную кнопку REC. Если она скрыта
-настройкой сервера или свёрнутым разделом Display/панелью Receiver, сначала
-откройте этот раздел: скрипт сообщает об отсутствии доступной кнопки записи.
-Map и Files используют штатные ссылки сервера, сохраняя его путь и вкладку.
-Браузер может блокировать открытие вкладок; в этом случае разрешите всплывающие
-окна для данного приёмника. Сообщение `Open …` обозначает команду открытия,
-а не подтверждение загрузки новой страницы.
+Recording requires a visible, enabled REC control. Expand Display/the Receiver
+panel first if needed. Map and Files use the server's native links, preserving
+reverse-proxy paths and link targets. Your browser may require popup permission
+to open new tabs. `Open …` reports the opening command, not a confirmed page load.
 
-На OpenWebRX+ используется штатный список шага настройки и, при наличии,
-штатная функция перестройки с учётом авиационного шага. На обычном OpenWebRX
-появляется собственный список шага рядом с индикатором, изначально **1 kHz**.
-Он управляет шагом макропада, а не колеса мыши на странице. Выбранное значение
-сохраняется отдельно для каждого origin (протокол + адрес + порт).
+OpenWebRX+ uses its native tuning-step list and, where available, its native
+tuning helper including airband stepping. Standard OpenWebRX gets a separate
+step selector beside the overlay, initially **1 kHz**. This changes the macro
+pad's step, not the mouse wheel. It is remembered per origin (protocol + host + port).
 
-Полоса меняется в пределах фильтра приёмника. Для USB/LSB край у несущей
-остаётся на месте. В режимах с фиксированной полосой выводится сообщение,
-изменения не применяются.
+Bandwidth stays within the receiver filter limits. In USB/LSB, the edge nearest
+the carrier stays fixed. Fixed-bandwidth modes report that the control is unavailable.
 
-## Включение и совместная работа с серверным плагином
+## Activation and server-plugin coexistence
 
-Скрипт включён по умолчанию только на распознанных страницах приёмника.
-Кнопка **MacroDeck ON/OFF** включает или выключает его для данного origin.
-Также работают `?macrodeck=1` и `?macrodeck=0`; параметр применяется при загрузке.
-Без параметра запоминается последний выбор.
+The script is enabled by default on recognized receiver pages. The overlay's
+**MacroDeck ON/OFF** button remembers your choice for the current origin.
+`?macrodeck=1` and `?macrodeck=0` apply when the page loads; without the parameter,
+the previous setting is retained.
 
-Если уже включён старый серверный плагин, userscript показывает **Server plugin active**
-и передаёт ему управление, чтобы один щелчок не обрабатывался дважды.
-Чтобы на нашем сервере проверить именно userscript:
+An active old server plugin takes priority: the userscript displays **Server
+plugin active** and leaves events to it to avoid double handling. To test the
+userscript on a server with that plugin:
 
-1. Откройте приёмник с `?macrodeck=0`, сохранив остальные параметры URL.
-2. После загрузки нажмите **MacroDeck OFF**, чтобы включить userscript кнопкой.
-3. Не обновляйте страницу с `macrodeck=0`: при обновлении он снова отключится.
-   Можно убрать параметр из URL и затем обновить — серверный плагин останется выключенным,
-   а userscript сохранит своё состояние отдельно.
+1. Open the receiver with `?macrodeck=0`, preserving other URL parameters.
+2. After loading, click **MacroDeck OFF** to enable the userscript.
+3. Remove the parameter before reloading again; otherwise it disables the script
+   at the next load. The server plugin stays disabled in its separate setting.
 
-Крутилки работают в активной вкладке. Во время ввода в поля, списки и редакторы
-события пропускаются; после выбора шага щёлкните по водопаду.
+Control requires the receiver tab to have focus. Events in input fields,
+selectors and editors are left alone. Click the waterfall after choosing a step.
+If using the [browser extension](install-extension.md), disable this userscript
+and reload first.
 
-## Если не заработало
+## Troubleshooting
 
-### Tampermonkey показывает «Ещё не выполнялся»
+### Tampermonkey says the script has not run
 
-Если даже временный `alert()` в начале userscript не появляется, это ещё не
-доказывает ошибку управления приёмником: запуск может блокироваться в менеджере,
-а синтаксическая ошибка в любой части сохранённого кода также не даст выполнить
-первую строку. Сначала выключите и включите расширение Tampermonkey на
-`chrome://extensions`, затем обновите страницу приёмника. Для Chrome/Tampermonkey
-описаны [сбои запуска при уже выданных разрешениях](https://github.com/Tampermonkey/tampermonkey/issues/2878).
-Это возможная причина, а не подтверждённый диагноз конкретной установки.
+A missing startup alert can mean the manager is not injecting the script, or a
+syntax error elsewhere prevents the saved script from executing at all. Try
+turning the Tampermonkey extension off and back on at `chrome://extensions`,
+then reload the receiver. [Similar injection failures](https://github.com/Tampermonkey/tampermonkey/issues/2878)
+have occurred even with permissions enabled; this is a possible cause, not a
+confirmed diagnosis for every installation.
 
-Для независимой проверки создайте **отдельный** скрипт из
+For an independent check, create a separate script using
 [`macrodeck-launch-test.user.js`](../userscript/macrodeck-launch-test.user.js).
-Он запускается только на `http://yo2mrs.dyndns.org:8073/` и показывает жёлтую
-полосу `MacroDeck TEST: Tampermonkey запускает код`. Код не использует API
-OpenWebRX и не меняет настройки приёмника. После диагностики выключите тестовый
-скрипт. Если полоса появилась, а основной скрипт по-прежнему не запускается,
-нужно сверить целиком сохранённый основной скрипт с файлом из репозитория.
+It targets `http://yo2mrs.dyndns.org:8073/` and shows a yellow **MacroDeck TEST:
+Tampermonkey is running scripts** banner. It does not use receiver APIs or
+change radio settings. Disable it after testing. If it runs while the main
+script does not, compare the complete saved script with the repository file.
 
-### Другие симптомы
+### Other symptoms
 
-- Нет индикатора: проверьте, что менеджер разрешил запуск скрипта для этого адреса,
-  скрипт сохранён целиком и открыта именно страница приёмника.
-- Есть индикатор, но нет реакции: щёлкните по водопаду, проверьте F13–F24
-  и сообщения рядом с кнопкой MacroDeck.
-- `Receiver not ready / page API unavailable`: дождитесь запуска приёмника.
-  Если сообщение остаётся, скрипт не видит JS страницы либо этот сервер использует
-  другую реализацию. Метаданные `@sandbox raw` / `@inject-into page` нужны для
-  доступа к API страницы; их не следует удалять. CSP и настройки менеджера могут
-  ограничивать запуск в контексте страницы. См. [Tampermonkey sandbox](https://www.tampermonkey.net/documentation.php#meta:sandbox)
-  и [Violentmonkey inject-into](https://violentmonkey.github.io/api/metadata-block/#inject-into).
-- Для диагностики в консоли страницы выполните `owrxMacrodeck.getStatus()`.
-  Результат содержит версию, способ доступа к API, готовность демодулятора,
-  шаг, последнюю обработанную команду и доступность кнопок в `controls`.
-  Для разбора достаточно этого результата,
-  адреса сервера и названия браузера/менеджера.
+- **No overlay:** verify site access, the complete metadata block and that this
+  is the receiver page.
+- **No response:** click the waterfall, check F13–F24 events, and read the overlay message.
+- **Receiver not ready / page API unavailable:** wait for startup. If it persists,
+  page JavaScript may be inaccessible or the receiver uses a different API.
+  Keep `@sandbox raw` and `@inject-into page`: see
+  [Tampermonkey sandbox](https://www.tampermonkey.net/documentation.php#meta:sandbox)
+  and [Violentmonkey injection](https://violentmonkey.github.io/api/metadata-block/#inject-into).
+- **Diagnostics:** run `owrxMacrodeck.getStatus()` in the page console. It reports
+  the version, backend, readiness, tuning step, last command and control
+  availability. Include that result, the server address and browser/manager
+  when reporting a problem.
 
-Скрипт не загружает код из GitHub. Управление выполняется через интерфейс
-приёмника; кнопки навигации и внешних ссылок открывают соответствующие страницы.
-Для поддержки
-любых адресов указаны `@match http://*/*` и `https://*/*`; выполнение прекращается
-на страницах без панели приёмника и контейнера водопада. При желании замените
-эти строки на адреса конкретных приёмников. Frames не обрабатываются: приёмник,
-встроенный в другой сайт, следует открыть по его прямому адресу.
+The script is self-contained and does not download code from GitHub. Arbitrary
+receiver addresses use `@match http://*/*` and `https://*/*`; execution stops on
+pages without the receiver panel and waterfall container. You can narrow these
+patterns to your own receiver hosts. Frames are excluded: open an embedded
+receiver at its direct address.
 
-## Проверка разработчиком
+## Development
+
+Since v0.2.2, the userscript shares a controller with the browser extension.
+Edit `src/macrodeck-controller.js` and `src/userscript-header.txt`, then run:
 
 ```powershell
-node --check userscript/owrx-macrodeck.user.js
-node --test tests/userscript.test.cjs
+node scripts/build-browser.mjs
+node scripts/build-browser.mjs --check
+node --test --test-isolation=none tests/userscript.test.cjs tests/extension.test.mjs
 ```
 
-В среде, запрещающей запуск дочерних процессов, на Node 24 можно использовать
-`node --test --test-isolation=none tests/userscript.test.cjs`.
+The generated `.user.js` stays standalone; users do not need the source files.
+The v0.2.1 controls are preserved, with source identification and handler cleanup
+added for coexistence. Tests model both API variants and both generated entrypoints.
+They cover all buttons/encoders, limits, gesture timing, cancellation, modifier
+release order and duplicate handling. Hardware checks remain necessary for
+individual server features.
 
-Тесты проверяют все 12 кнопок и 4 энкодера, обе разновидности API, шаг, mute,
-границы полосы, одиночный/двойной zoom, короткое нажатие и удержание SQ/сканера, повторные события,
-порядок отпускания модификаторов, отключение, потерю фокуса и защиту от двойной обработки.
-Это проверки на моделях интерфейсов, а не подтверждение работы на всех живых серверах.
-Нужна ручная проверка в браузере с настоящим макропадом.
+## Hardware checklist on OpenWebRX+
 
-## Ручная проверка на OpenWebRX+
+Check that the active controller is the intended one. **Server plugin active**
+means the old server plugin is handling events instead.
 
-Проверяйте именно userscript: при активном серверном плагине индикатор покажет
-`Server plugin active`, и команды будет обрабатывать старый плагин.
+1. **Frequency and step:** choose AM/USB and 1 kHz. One main-encoder detent in
+   each direction should change frequency by 1 kHz and return it. Change the
+   step with buttons 1/2 and confirm it with the main encoder press.
+2. **Bandwidth and modes:** narrow/widen in AM, USB and LSB. The carrier-side
+   edge should stay fixed in SSB. Test mode cycling.
+3. **Volume and zoom:** test both directions, mute/restore, and single/double zoom presses.
+4. **Buttons 3/4/6:** test spectrum, start and then stop recording, and NR.
+   Keep REC visible. Holding a button must not repeatedly toggle its function.
+5. **Button 5:** set SQ to −70 dB with the mouse. Toggle off/on with short
+   presses; the threshold should restore immediately. Hold to start and then
+   stop scanning. Scanning needs suitable bookmarks/frequencies on the server.
+6. **Buttons 7–12:** test Receiver, Map, Files and the three external links.
+   Map and Files must belong to the current server.
+7. **Cancellation:** start holding button 5, then switch tabs before it fires.
+   Returning must not trigger a delayed action.
 
-1. **Частота и шаг.** Выберите AM/USB и шаг 1 kHz. По одному щелчку большой
-   крутилки в обе стороны должны менять частоту на 1 kHz и возвращать её назад.
-   Кнопками 1/2 смените шаг; нажатием большой крутилки проверьте отображаемое значение.
-2. **Полоса и режим.** Проверьте сужение/расширение в AM, USB и LSB. В SSB
-   ближняя к несущей граница остаётся на месте. Проверьте цикл режимов нажатием.
-3. **Громкость и zoom.** Проверьте оба направления, mute и восстановление звука.
-   Для zoom проверьте вращение, одиночное и двойное нажатие.
-4. **Кнопки 3/4/6.** Проверьте спектр, запись (начать и затем обязательно остановить)
-   и NR. REC должен быть видимым. Удержание кнопки не должно переключать функцию повторно.
-5. **Кнопка 5.** Установите порог SQ мышью, например −70 dB. Коротким нажатием
-   выключите и включите SQ: должен вернуться тот же порог без задержки после отпускания.
-   Удержанием включите и повторным удержанием остановите сканер.
-   Для его работы нужны подходящие закладки/частоты на самом сервере.
-6. **Кнопки 7–12.** Проверьте панель Receiver, Map, Files и три внешние ссылки.
-   Карта и Files должны относиться к текущему серверу.
-7. **Отмена.** Нажмите/удерживайте кнопку 5 и переключитесь на другую вкладку
-   до срабатывания. После возврата не должно быть отложенного переключения.
-
-Запишите адрес сервера, версию userscript и только те пункты, где фактическое
-поведение отличается от описанного. Скриншот индикатора или `getStatus()`
-поможет увидеть принятую команду.
-
-Адаптеры сверены с исходниками:
-[OpenWebRX](https://github.com/jketterl/openwebrx/tree/develop/htdocs) и
+Report the server, version and any checklist items that behave differently.
+The overlay or `getStatus()` helps identify the accepted command.
+Adapters were checked against the source of
+[OpenWebRX](https://github.com/jketterl/openwebrx/tree/develop/htdocs) and
 [OpenWebRX+](https://github.com/luarvique/openwebrx/tree/master/htdocs).
